@@ -1,0 +1,89 @@
+Expand results card UI to: cover → title/author → format + language + price → release date → publisher → stock → CB line (status – cb_stock – delivery_time)
+
+What to change (front end)
+
+Cover first (left side)
+
+Use the cover_url column to display the book cover.
+
+The cover occupies the left of the card; all text content sits to the right.
+
+Title and author (top of the right side)
+
+Show title (bold) and author (regular) directly under each other.
+
+Row of badges/info (format + language + price + release date)
+
+In one row under title/author, show:
+
+Format (from format) as a small rounded badge.
+
+Language (from language) as a small rounded badge.
+
+Price (from price) formatted as EUR (e.g., “€ 19,99”).
+If price is in cents in the DB, convert to euros for display.
+
+Release date (from release_date) as a human-friendly local date.
+
+If any value is missing, omit just that element (no placeholders).
+
+Publisher line (new line)
+
+Show: Uitgever: <publisher> using the publisher column.
+
+Omit if publisher is missing.
+
+Store stock line with color status (new line)
+
+Text: Op voorraad: [store_stock] using the store_stock column.
+
+Green when store_stock > 0; red/orange when store_stock = 0.
+
+CB line (new line)
+
+Text: CB: [status] – [cb_stock] stuks – [delivery_time]
+
+Always show status (use “onbekend” if missing).
+
+Append – [cb_stock] stuks only if cb_stock is present.
+
+Append – [delivery_time] only if delivery_time is present.
+
+No extra separators if a value is missing.
+
+What to change (data / API / mapping)
+
+Ensure these fields are returned for each result
+
+id, title, author, cover_url, format, language, price, release_date, publisher, store_stock, status, cb_stock, delivery_time.
+
+If your backend uses different names (e.g., storeStock), map them to the names above before rendering.
+
+Acceptance criteria
+
+Visual order is exactly:
+Cover → Title/Author → (Format • Language • Price • Release date) → Publisher → “Op voorraad: …” (color-coded) → “CB: status – cb_stock – delivery_time”.
+
+Price is shown in EUR format; if cents are used in the DB, the UI still shows proper euro formatting.
+
+Release date is human-readable (local date).
+
+Stock colors: green for > 0, red/orange for = 0.
+
+Missing values are simply omitted without stray dashes or gaps.
+
+Test scenarios
+
+Full data → all elements appear in the specified order.
+
+No language/price/publisher → those elements are hidden; layout remains tidy.
+
+Stock: store_stock = 0 → red/orange; store_stock = 6 → green.
+
+CB variants:
+
+Only status → CB: <status>
+
+status + cb_stock → CB: <status> – <cb_stock> stuks
+
+status + cb_stock + delivery_time → full string with both separators.
